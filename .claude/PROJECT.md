@@ -11,7 +11,7 @@
 | 알고 싶은 것 | 문서 | 코드 |
 |---|---|---|
 | 시세 수집, 저장 형식, 누락 기록, 배포, 서버 점검 | [1-collector](../docs/phases/1-collector.md) | `src/tradingbot/collector/` |
-| 과거 데이터, 체결 시뮬레이터, 추세 백테스트 | [2-backtest](../docs/phases/2-backtest.md) | 없음 |
+| 과거 데이터, 체결 시뮬레이터, 추세 백테스트 | [2-backtest](../docs/phases/2-backtest.md) | `src/tradingbot/history/` (과거 데이터까지) |
 | 모의 투자 엔진, 위험 관리, 대시보드, 알림 | [3-paper-trading](../docs/phases/3-paper-trading.md) | 없음 |
 | 스캘핑, decision 모델 | [4-scalping](../docs/phases/4-scalping.md) | 없음 |
 | LLM 국면 판단, 전략 제안 | [5-llm-regime](../docs/phases/5-llm-regime.md) | 없음 |
