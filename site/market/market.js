@@ -8,7 +8,7 @@ const number = (digits) => new Intl.NumberFormat("en-US", {
 const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", timeStyle: "medium" });
 const chart = createMarketChart();
 const tiles = new Map();
-let coin = "BTC", interval = "15m", side = "both";
+let coin = "BTC", side = "both";
 let markets, book, historyFeed, depth, lastPrice, price, size, direction;
 let chartStamp, bookStamp, startedMs;
 
@@ -138,6 +138,7 @@ function updateStatus() {
 }
 
 function switchInterval() {
+  const interval = $("intervals").value;
   historyFeed?.abort();
   historyFeed = new AbortController();
   chartStamp = undefined;
@@ -214,12 +215,8 @@ function connect() {
   switchCoin(coin);
 }
 
+$("intervals").onchange = switchInterval;
 for (const [group, action] of Object.entries({
-  intervals: ({ interval: next }) => {
-    if (interval === next) return;
-    interval = next;
-    switchInterval();
-  },
   styles: (data) => chart.style(data.style),
   sides: (data) => {
     side = data.side;
@@ -247,7 +244,7 @@ $("theme").onclick = () => {
 $("expand").onclick = () => {
   const expanded = document.body.classList.toggle("expanded");
   $("expand").setAttribute("aria-pressed", expanded);
-  $("expand").title = $("expand").ariaLabel = expanded ? "차트 축소" : "차트 확대";
+  $("expand").title = $("expand").ariaLabel = expanded ? "전체 화면 종료" : "차트 전체 화면";
   for (const selector of ["header", "#markets", "#book", "footer"]) {
     document.querySelector(selector).inert = expanded;
   }

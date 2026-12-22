@@ -55,15 +55,18 @@
         </dl>
       </div>
       <div class="toolbar">
-        <div id="intervals" role="group" aria-label="차트 주기">
-          <button data-interval="1m">1분</button>
-          <button data-interval="5m">5분</button>
-          <button data-interval="15m" aria-pressed="true">15분</button>
-          <button data-interval="1h">1시간</button>
-          <button data-interval="4h">4시간</button>
-          <button data-interval="1d">1일</button>
-          <button data-interval="1w" title="주봉">1주</button>
-          <button data-interval="1M" title="월봉">1개월</button>
+        <div class="interval-picker">
+          <select id="intervals" aria-label="차트 주기">
+            <option value="1m">1분봉</option>
+            <option value="5m">5분봉</option>
+            <option value="15m" selected>15분봉</option>
+            <option value="1h">1시간봉</option>
+            <option value="4h">4시간봉</option>
+            <option value="1d">일봉</option>
+            <option value="1w">주봉</option>
+            <option value="1M">월봉</option>
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </div>
         <div id="styles" role="group" aria-label="차트 종류">
           <button class="icon" aria-label="캔들 차트" title="캔들 차트" aria-pressed="true" data-style="candles">
@@ -73,10 +76,14 @@
             <svg viewBox="0 0 24 24"><path d="m2.5 17.5 6.5-7 5 4 7.5-9"/></svg>
           </button>
         </div>
+        <div id="zoom" role="group" aria-label="차트 배율">
+          <button id="zoom-out" class="icon" aria-label="차트 축소" title="차트 축소" disabled>−</button>
+          <button id="zoom-in" class="icon" aria-label="차트 확대" title="차트 확대" disabled>+</button>
+        </div>
         <button id="reset" class="icon" aria-label="차트 위치와 배율 초기화" title="차트 위치와 배율 초기화">
           <svg viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1 6M3.5 4v6h6"/></svg>
         </button>
-        <button id="expand" class="icon" aria-label="차트 확대" title="차트 확대" aria-pressed="false">
+        <button id="expand" class="icon" aria-label="차트 전체 화면" title="차트 전체 화면" aria-pressed="false">
           <svg viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m6 0h5a1 1 0 0 0 1-1v-5"/></svg>
           <svg viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>
         </button>

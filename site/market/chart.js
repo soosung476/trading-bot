@@ -4,6 +4,24 @@ import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, LineSeries
 // 차트 라이브러리가 UTC 초로 그리는 축에만 한국 시간을 적용한다.
 const time = (row) => row.timeMs / 1000 + 9 * 3600;
 const color = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+const rightOffset = 5;
+const zoomStep = 1.25;
+const minVisibleBars = 12;
+
+export function zoomRange(range, count, factor, maxVisibleBars = Infinity) {
+  if (!range || !count) return null;
+  // 차트의 논리 범위에는 양 끝 봉이 모두 포함된다.
+  const bars = range.to - range.from + 1;
+  const next = Math.min(count + rightOffset, maxVisibleBars, Math.max(minVisibleBars, bars * factor));
+  if (factor > 1 ? next <= bars + 1e-6 : next >= bars - 1e-6) return null;
+
+  // 최신 봉이 보이면 오른쪽에 유지하고, 과거를 보고 있으면 화면 중앙을 유지한다.
+  const last = count - 1;
+  const right = last + Math.min(rightOffset, next / 5);
+  const centered = range.to + (next - bars) / 2;
+  const to = range.to >= last ? right : Math.min(right, Math.max(next - 1, centered));
+  return { from: to - next + 1, to };
+}
 
 export function average(rows, index, period) {
   if (index + 1 < period) return null;
@@ -19,7 +37,7 @@ export function createMarketChart() {
     layout: { attributionLogo: false, fontSize: 11, panes: { enableResize: false } },
     localization: { locale: "ko-KR" },
     rightPriceScale: { borderVisible: false, entireTextOnly: true, scaleMargins: { top: 0.1, bottom: 0.08 } },
-    timeScale: { borderVisible: false, timeVisible: true, rightOffset: 5, barSpacing: 9 },
+    timeScale: { borderVisible: false, timeVisible: true, rightOffset, barSpacing: 9 },
     handleScroll: { vertTouchDrag: false },
     crosshair: { vertLine: { width: 1 }, horzLine: { width: 1 } },
   });
@@ -44,6 +62,20 @@ export function createMarketChart() {
   chart.panes()[1].setStretchFactor(1);
 
   let rows = [], format, coin, hovered, up, down;
+  const scale = chart.timeScale();
+  const { minBarSpacing } = scale.options();
+  for (const [id, factor] of [["zoom-out", zoomStep], ["zoom-in", 1 / zoomStep]]) {
+    const button = document.getElementById(id);
+    const target = (range) => zoomRange(range, rows.length, factor, scale.width() / minBarSpacing);
+    scale.subscribeVisibleLogicalRangeChange((range) => {
+      button.disabled = !target(range);
+    });
+    button.onclick = () => {
+      const range = target(scale.getVisibleLogicalRange());
+      if (range) scale.setVisibleLogicalRange(range);
+    };
+  }
+
   const ohlc = document.getElementById("ohlc");
   const fields = [...ohlc.querySelectorAll("b")];
   function legend() {
@@ -68,12 +100,11 @@ export function createMarketChart() {
   function reset() {
     candles.priceScale().setAutoScale(true);
     volume.priceScale().setAutoScale(true);
-    const scale = chart.timeScale();
     const barSpacing = container.clientWidth < 550 ? 7 : 9;
-    scale.applyOptions({ barSpacing, rightOffset: 5 });
+    scale.applyOptions({ barSpacing, rightOffset });
     // 상장 이후 월봉이 몇 개 없는 종목도 차트 폭을 채운다.
-    if (rows.length && (rows.length + 5) * barSpacing < scale.width()) scale.fitContent();
-    else scale.scrollToPosition(5, false);
+    if (rows.length && (rows.length + rightOffset) * barSpacing < scale.width()) scale.fitContent();
+    else scale.scrollToPosition(rightOffset, false);
   }
   function draw(full) {
     function paint(series, point) {

@@ -43,8 +43,9 @@
 
 - `feed.js`에서 24시간 통계와 캔들은 [market](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/ws-streams/market), 호가는 [public](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/ws-streams/public) 경로로 받는다. 캔들 400개를 처음 열 때와 재접속 때 조회한다. 실시간 수신이 멈추면 호가는 3초, 통계와 캔들은 5초 간격으로 조회한다.
 - 주봉(`1w`)과 월봉(`1M`)도 거래소에서 직접 받는다. 1분봉(`1m`)과 월봉은 대소문자로 구분한다. 달마다 일수가 달라서 다음 봉을 판별할 때는 거래소가 보낸 종료 시각을 쓴다.
-- `market.js`는 종목 선택과 호가 표시를 맡는다. 종목이나 표시 자릿수가 바뀌면 `config/collector.yaml`과 `feed.js`의 `coins`를 함께 확인한다.
-- `chart.js`는 차트에 한국 시간을 표시한다. `vendor/`에는 [Lightweight Charts 5.4.0](https://www.npmjs.com/package/lightweight-charts/v/5.4.0)의 독립 실행용 모듈과 라이선스가 있다. 별도 빌드 과정은 없다.
+- `market.js`는 종목과 주기 선택, 호가 표시를 맡는다. `switchInterval`은 차트 드롭다운에서 주기를 읽고 이전 캔들 구독을 해제한다. 종목이나 표시 자릿수가 바뀌면 `config/collector.yaml`과 `feed.js`의 `coins`를 함께 확인한다.
+- `chart.js`는 차트에 한국 시간을 표시한다. `zoomRange`는 최신 봉이 보일 때는 그 봉을 오른쪽에 두고, 과거 구간에서는 화면 중앙을 기준으로 배율을 바꾼다. 좁은 화면에서는 모든 봉이 보이기 전에 봉 사이의 최소 간격에 도달할 수 있어 화면 폭도 축소 한계에 반영한다.
+- `vendor/`에는 [Lightweight Charts 5.4.0](https://www.npmjs.com/package/lightweight-charts/v/5.4.0)의 독립 실행용 모듈과 라이선스가 있다. 별도 빌드 과정은 없다.
 - 화면에 쓰는 데이터 처리는 Node.js 22.7 이상에서 `node --test tests/market.test.mjs`로 따로 점검할 수 있다. 가짜 응답으로 순서 뒤바뀜, 누락 복구, 종목 전환, 누적 수량과 이동평균을 확인한다.
 
 ## 동작 흐름

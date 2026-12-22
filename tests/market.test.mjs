@@ -1,13 +1,34 @@
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
 import test from "node:test";
-import { average } from "../site/market/chart.js";
+import { average, zoomRange } from "../site/market/chart.js";
 import { candle, levels, mergeCandle, watchBook, watchCandles, watchMarkets } from "../site/market/feed.js";
 
 function bar(minute, close = 100, trades = 1) {
   const start = minute * 60000;
   return [start, "100", "110", "90", String(close), "3.25", start + 59999, "0", trades];
 }
+
+test("최신 봉을 보면서 확대했다가 축소하면 처음 범위로 돌아온다", () => {
+  const initial = { from: 305, to: 404 };
+  const closer = zoomRange(initial, 400, 0.8);
+  assert.deepEqual(closer, { from: 325, to: 404 });
+  assert.deepEqual(zoomRange(closer, 400, 1.25), initial);
+});
+
+test("과거 구간은 화면 중앙을 기준으로 확대하고 첫 봉까지만 축소한다", () => {
+  assert.deepEqual(zoomRange({ from: 100, to: 199 }, 400, 0.8), { from: 110, to: 189 });
+  assert.deepEqual(zoomRange({ from: 0, to: 99 }, 400, 1.25), { from: 0, to: 124 });
+});
+
+test("빈 차트와 배율 한계에서는 더 조절할 수 없다", () => {
+  assert.equal(zoomRange(null, 0, 0.8), null);
+  assert.equal(zoomRange({ from: 0, to: 39 }, 35, 1.25), null);
+  assert.equal(zoomRange({ from: 5, to: 404 }, 400, 1.25, 400), null);
+  const closest = zoomRange({ from: 391, to: 404 }, 400, 0.8);
+  assert.ok(closest.from < 399 && closest.to >= 399);
+  assert.equal(zoomRange(closest, 400, 0.8), null);
+});
 
 test("호가 누적 수량은 매도 최저가와 매수 최고가에서 각각 시작한다", () => {
   const rows = [["101", "1.5"], ["99", "0.25"], ["100", "2"]];
@@ -82,6 +103,7 @@ test("캔들 이력을 받는 도중의 실시간 체결을 반영하고 빈 구
 });
 
 for (const [name, interval, dates] of [
+  ["일봉", "1d", ["2024-02-29", "2024-03-01", "2024-03-02"]],
   ["주봉", "1w", ["2024-02-26", "2024-03-04", "2024-03-11"]],
   ["월봉", "1M", ["2024-02-01", "2024-03-01", "2024-04-01"]],
 ]) {
