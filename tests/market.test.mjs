@@ -81,6 +81,28 @@ test("캔들 이력을 받는 도중의 실시간 체결을 반영하고 빈 구
   assert.deepEqual(updates.at(-1), [104, 106, 107]);
 });
 
+for (const [name, interval, dates] of [
+  ["주봉", "1w", ["2024-02-26", "2024-03-04", "2024-03-11"]],
+  ["월봉", "1M", ["2024-02-01", "2024-03-01", "2024-04-01"]],
+]) {
+  test(name + " 이력에 3월의 첫 봉을 이어 붙이고 1분봉 메시지는 무시한다", async (t) => {
+    const { sockets, requests, signal } = fakeExchange(t);
+    const updates = [];
+    watchCandles(signal, "BTCUSDT", interval, (rows) => updates.push(rows.map((row) => row.close)));
+    assert.equal(requests[0].url.searchParams.get("interval"), interval);
+    assert.ok(sockets[0].url.endsWith("@kline_" + interval));
+
+    const [previous, start, next] = dates.map(Date.parse);
+    requests[0].respond([[previous, "90", "110", "80", "100", "4", start - 1, "0", 10]]);
+    await setImmediate();
+    const k = { t: start, T: next - 1, o: "100", h: "105", l: "95", c: "103", v: "3", n: 2 };
+    sockets[0].emit({ s: "BTCUSDT", k: { ...k, i: "1m" } });
+    sockets[0].emit({ s: "BTCUSDT", k: { ...k, i: interval } });
+    assert.deepEqual(updates, [[100], [100, 103]]);
+    assert.equal(requests.length, 1);
+  });
+}
+
 test("호가 번호가 작거나 종목이 바뀐 뒤 들어온 메시지는 무시한다", async (t) => {
   const { sockets, requests, controller, signal } = fakeExchange(t);
   const updates = [];

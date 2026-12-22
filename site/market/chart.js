@@ -17,8 +17,8 @@ export function createMarketChart() {
   const chart = createChart(container, {
     autoSize: true,
     layout: { attributionLogo: false, fontSize: 11, panes: { enableResize: false } },
-    localization: { locale: "ko-KR", dateFormat: "yyyy-MM-dd" },
-    rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.1, bottom: 0.08 } },
+    localization: { locale: "ko-KR" },
+    rightPriceScale: { borderVisible: false, entireTextOnly: true, scaleMargins: { top: 0.1, bottom: 0.08 } },
     timeScale: { borderVisible: false, timeVisible: true, rightOffset: 5, barSpacing: 9 },
     handleScroll: { vertTouchDrag: false },
     crosshair: { vertLine: { width: 1 }, horzLine: { width: 1 } },
@@ -68,8 +68,12 @@ export function createMarketChart() {
   function reset() {
     candles.priceScale().setAutoScale(true);
     volume.priceScale().setAutoScale(true);
-    chart.timeScale().applyOptions({ barSpacing: container.clientWidth < 550 ? 7 : 9, rightOffset: 5 });
-    chart.timeScale().scrollToPosition(5, false);
+    const scale = chart.timeScale();
+    const barSpacing = container.clientWidth < 550 ? 7 : 9;
+    scale.applyOptions({ barSpacing, rightOffset: 5 });
+    // 상장 이후 월봉이 몇 개 없는 종목도 차트 폭을 채운다.
+    if (rows.length && (rows.length + 5) * barSpacing < scale.width()) scale.fitContent();
+    else scale.scrollToPosition(5, false);
   }
   function draw(full) {
     function paint(series, point) {
@@ -120,7 +124,10 @@ export function createMarketChart() {
       for (const series of [candles, line, ...averages.map((a) => a.series)]) {
         series.applyOptions({ priceFormat });
       }
-      chart.timeScale().applyOptions({ timeVisible: interval !== "1d" });
+      chart.applyOptions({
+        localization: { dateFormat: interval === "1M" ? "yyyy-MM" : "yyyy-MM-dd" },
+        timeScale: { timeVisible: interval.endsWith("m") || interval.endsWith("h") },
+      });
     },
     render(data, full) {
       const initial = !rows.length;

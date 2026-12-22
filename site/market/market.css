@@ -262,19 +262,23 @@ footer span { gap: 7px; }
   #plot { height: clamp(510px, 64svh, 610px); }
   .row { font-size: 13px; }
 }
+@media (max-width: 480px) {
+  #intervals { width: 100%; justify-content: space-between; }
+  #intervals button { padding-inline: 4px; height: 32px; }
+  #styles { margin-left: 0; }
+  #styles::after { display: none; }
+  #reset { margin-left: auto; }
+}
 @media (max-width: 405px) {
   .connection { font-size: 11px; gap: 8px; }
   .legend { margin-inline: 9px; }
   #ohlc { gap: 5px; }
   #ohlc b { margin-left: 0; }
-  #intervals button { padding-inline: 4px; }
-  .toolbar button.icon { width: 26px; }
 }
 @media (max-width: 350px) {
   #received { display: none; }
   .pair { flex-direction: column; gap: 3px; }
   .pair svg { margin: 0; }
-  #intervals { width: 100%; justify-content: space-between; }
   #ohlc { font-size: 10px; }
   .row, .labels { font-size: 11px; }
 }
