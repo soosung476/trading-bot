@@ -45,6 +45,46 @@ uv run python -m http.server 8765 --bind 127.0.0.1 --directory site
 - 호가창은 매도와 매수 각 10단계를 보여 준다. 오른쪽 위 버튼으로 한쪽만 20단계까지 볼 수 있다. 하단 잔량 비율은 항상 양쪽 20단계를 기준으로 한다.
 - ‘주기 갱신’은 실시간 연결을 복구하는 동안 시세를 주기적으로 조회한다는 뜻이다. ‘수신 지연’이 뜨면 연결이 돌아올 때까지 오래된 값은 가린다.
 
+## 주식 실시간 시세
+
+미국주식의 차트와 호가를 본다. moomoo 키가 필요하고 시세를 공개하지 않으므로 자기 컴퓨터에서만 열린다. 공개 페이지의 탭에는 실행 방법만 나온다.
+
+키는 `~/.config/moomoo/`에 둔다. `api.env`에는 `MOOMOO_APP_KEY=값`을, `private.pem`에는 Ed25519 개인 키를 넣는다. 저장소에는 넣지 않는다.
+
+moomoo는 등록한 IP에서 온 접속만 받는다. 등록하지 않은 컴퓨터에서는 등록된 서버로 SSH 터널을 연다.
+
+1. 처음 한 번만 터널용 설정 파일을 만든다.
+
+   ```sh
+   cat > ~/.config/moomoo/usstock-tunnel.yaml <<'YAML'
+   symbols: [US.AAPL, US.NVDA, US.TSLA, US.SPY, US.QQQ]
+   data_dir: data/usstock
+   connect_host: 127.0.0.1
+   connect_port: 18444
+   rest_connect_host: 127.0.0.1
+   rest_connect_port: 18443
+   YAML
+   ```
+
+2. 터널을 열고 그대로 둔다. 아무것도 나오지 않는 것이 정상이다.
+
+   ```sh
+   ssh -N -i ~/.ssh/trading-bot -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 \
+     -L 127.0.0.1:18443:webapi.moomoo.com:443 \
+     -L 127.0.0.1:18444:webapi-quote.moomoo.com:443 \
+     <계정>@<서버 주소>
+   ```
+
+3. 다른 터미널에서 중계 서버를 켜고 [주식 시세 화면](http://127.0.0.1:8766/stock/)을 연다. Ctrl+C로 끝낸다.
+
+   ```sh
+   uv run python -m tradingbot.usstock serve --config ~/.config/moomoo/usstock-tunnel.yaml
+   ```
+
+등록한 IP의 컴퓨터에서는 터널과 `--config` 없이 실행한다. `4002, auth_failed`가 나오면 터널을 거치지 않았거나 등록되지 않은 서버로 연 것이다.
+
+시세를 `data/usstock/`에 저장하려면 `serve` 대신 `record`를 쓴다. `--duration 600`을 붙이면 10분 뒤 끝난다. 저장한 시세의 품질은 `uv run python -m tradingbot.usstock report data/usstock`으로 잰다.
+
 ## 수집 데이터
 
 | 경로 | 내용 |

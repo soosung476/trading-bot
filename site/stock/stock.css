@@ -1,0 +1,60 @@
+/* 공용 모양은 ../market/market.css에 있고 여기에는 주식 화면에만 필요한 것을 둔다. */
+.absent :is(.connection, #notice, #markets, .panels) { display: none; }
+.absent #theme { margin-left: auto; }
+
+#guide { max-width: 720px; margin: 40px auto; padding: 28px clamp(18px, 4vw, 36px); line-height: 1.6; }
+#guide p { margin-top: 10px; color: var(--secondary); }
+#guide ol { margin: 20px 0 0; padding-left: 20px; }
+#guide li + li { margin-top: 18px; }
+#guide pre {
+  margin: 8px 0 0; padding: 12px 14px; border: 1px solid var(--stroke); border-radius: 7px; background: var(--bg);
+  white-space: pre-wrap; overflow-wrap: anywhere; user-select: all;
+}
+#guide code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+#notice {
+  margin-top: 16px; padding: 10px 14px; border: 1px solid var(--short); border-radius: 9px;
+  background: var(--panel); overflow-wrap: anywhere;
+}
+
+/* 종목 */
+#markets { grid-template-columns: repeat(var(--count, 5), minmax(0, 1fr)); }
+.pair { min-width: 0; }
+.pair b { overflow: hidden; text-overflow: ellipsis; }
+.pair i {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-right: 9px; border-radius: 50%;
+  background: var(--highlight); color: var(--accent); font-size: 13px; font-weight: 700; font-style: normal;
+}
+
+/* 가격과 안내 */
+.quote { flex-wrap: wrap; }
+dt { white-space: nowrap; }
+#regular { color: var(--muted); font-size: 13px; white-space: nowrap; }
+#regular b { color: var(--secondary); font-weight: 600; }
+.note { color: var(--muted); font-size: 12px; margin: 0 var(--inset) 8px; }
+
+/* 호가 단계가 적어도 행 높이를 유지하고 남는 자리는 비워 둔다. */
+#asks, #bids { position: relative; grid-template-rows: repeat(var(--rows, 10), minmax(0, 1fr)); }
+#asks:empty::after, #bids:empty::after {
+  position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px;
+}
+#asks:empty::after { content: "매도 호가가 없습니다"; }
+#bids:empty::after { content: "매수 호가가 없습니다"; }
+
+@media (max-width: 1150px) {
+  .pair i { width: 22px; height: 22px; margin-right: 6px; font-size: 12px; }
+}
+@media (max-width: 760px) {
+  .pair { max-width: 100%; padding-inline: 4px; }
+  .pair i { width: 18px; height: 18px; margin-right: 4px; font-size: 10px; }
+}
+@media (max-width: 610px) {
+  #regular { font-size: 11px; }
+}
+@media (max-width: 405px) {
+  .pair { flex-direction: column; gap: 3px; }
+  .pair i { margin: 0; }
+}
+@media (max-height: 500px) {
+  .expanded .note { display: none; }
+}

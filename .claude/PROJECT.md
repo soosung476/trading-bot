@@ -16,6 +16,7 @@
 | 스캘핑, decision 모델 | [4-scalping](../docs/phases/4-scalping.md) | 없음 |
 | LLM 국면 판단, 전략 제안 | [5-llm-regime](../docs/phases/5-llm-regime.md) | 없음 |
 | 실거래 심사, 규제 | [6-live-review](../docs/phases/6-live-review.md) | 없음 |
+| 미국주식 시세(moomoo), 기록기, 주식 시세 탭 | [us-stock](../docs/phases/us-stock.md) | `src/tradingbot/usstock/`, `site/stock/` |
 | 실행 방법, 팀원의 서버 접속과 개발 환경 | [README](../README.md) | |
 | 공개 진행 현황 페이지 | [README](../README.md) | `site/`, `.github/workflows/pages.yml` |
 
