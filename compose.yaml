@@ -1,0 +1,21 @@
+services:
+  collector:
+    build: .
+    restart: unless-stopped
+    stop_grace_period: 20s
+    # 서버의 기본 사용자로 실행해 data/ 파일을 그대로 읽고 옮길 수 있게 한다.
+    user: "${BOT_UID:-1000}:${BOT_GID:-1000}"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-m", "tradingbot.collector.health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"

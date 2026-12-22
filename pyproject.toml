@@ -1,0 +1,47 @@
+[project]
+name = "trading-bot"
+version = "0.1.0"
+description = "바이낸스 선물 모의 투자 봇: 시세 수집, 추세 매매, ML 기반 스캘핑"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "orjson>=3.13",
+    "pydantic>=2.14",
+    "pyyaml>=6.0",
+    "websockets>=17.4",
+]
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tradingbot"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ASYNC110"]  # 조건이 될 때까지 기다리는 도우미에 필요하다
+
+[tool.mypy]
+files = ["src"]
+strict = true

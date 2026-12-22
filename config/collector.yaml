@@ -1,0 +1,3 @@
+# 호가는 과거 파일로 받을 수 없으므로 스캘핑 대상(BTC, ETH)보다 넓게 모은다.
+symbols: [BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT, ZECUSDT]
+data_dir: data
