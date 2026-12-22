@@ -41,6 +41,8 @@
 
 - `GET https://fapi.binance.com/fapi/v1/exchangeInfo`에서 `quoteAsset`이 `USDT`, `contractType`이 `PERPETUAL`, `underlyingType`이 `COIN`인 것만 남긴다. 주식·원자재 연동 종목은 `TRADIFI_PERPETUAL`이라 여기서 빠진다. 상장일은 `onboardDate`다.
 - 일간 거래대금은 `GET /fapi/v1/klines?interval=1d` 응답에서 각 봉의 8번째 값이다. 아직 끝나지 않은 오늘 봉은 뺀다.
+- 상장 폐지된 종목은 `exchangeInfo`에 없을 수 있다(LUNAUSDT는 없고, FTTUSDT는 `SETTLING`으로 남아 있다). 과거 시점의 후보는 과거 파일 저장소의 폴더 목록에서 얻는다. 주소는 `https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?delimiter=/&prefix=data/futures/um/monthly/klines/`이고, 다음 쪽은 응답의 `NextMarker`를 `marker`로 넘겨 받는다.
+- 이 목록에서 `USDT`로 끝나는 종목은 935개이고, 그중 29개가 `exchangeInfo`에 없다. 이 29개에는 지수 상품(BLUEBIRDUSDT 등)도 섞여 있어 직접 걸러야 한다. 거래 기간과 거래대금은 과거 봉 파일에서 구한다.
 
 ### 주문 규격
 
@@ -56,5 +58,5 @@
 
 ## 정해야 할 것
 
-- **주문 지연값.** 시세를 받는 지연(약 0.02초)만 쟀다. 주문이 거래소에 닿는 시간은 재지 못했으므로 여유 있게 가정해야 한다.
+- **주문 지연값.** SPEC 5장은 서버에서 잰 지연을 쓰라고 한다. 그런데 지금까지 잰 것은 시세를 받는 지연(약 0.02초)뿐이고, 주문이 거래소에 닿는 시간은 재지 못했다. 재기 전까지는 여유 있게 가정한다.
 - 리포트의 형식과 기간을 나누는 단위

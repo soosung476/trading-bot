@@ -61,6 +61,7 @@ https://bot.soosungcloud.com 에서 볼 수 있다. `site/progress.json`의 단�
 ```sh
 uv run pytest
 uv run ruff check .
+uv run ruff format --check .
 uv run mypy
 ```
 
