@@ -1,0 +1,97 @@
+{
+  "updated": "2026-12-22",
+  "now": "시세 수집기를 서버에 올려 24시간 연속 수집을 시험하고 있습니다.",
+  "next": "시험을 통과하면 과거 데이터를 모으고 체결 시뮬레이터를 만듭니다.",
+  "goals": [
+    {
+      "term": "초기 목표",
+      "title": "시세를 모으고 추세 전략을 검증한다",
+      "stages": [
+        {
+          "no": 1,
+          "title": "시세 수집기",
+          "status": "doing",
+          "exit": "서버에서 24시간 연속 수집",
+          "tasks": [
+            { "text": "설계서 작성", "status": "done" },
+            { "text": "수집기 구현", "status": "done" },
+            { "text": "클라우드 서버에 배포", "status": "done" },
+            {
+              "text": "24시간 연속 수집 시험",
+              "status": "doing",
+              "start": "2026-12-22T12:22:45+09:00",
+              "end": "2026-12-23T12:22:45+09:00"
+            }
+          ]
+        },
+        {
+          "no": 2,
+          "title": "추세 전략 백테스트",
+          "status": "todo",
+          "exit": "비용을 뺀 기간별 성과 리포트",
+          "tasks": [
+            { "text": "과거 데이터 수집", "status": "todo" },
+            { "text": "체결 시뮬레이터", "status": "todo" },
+            { "text": "추세 전략 백테스트", "status": "todo" }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "중기 목표",
+      "title": "모의 투자를 24시간 돌리고 스캘핑을 켤지 판정한다",
+      "stages": [
+        {
+          "no": 3,
+          "title": "모의 투자",
+          "status": "todo",
+          "exit": "추세 전략의 모의 투자 시작",
+          "tasks": [
+            { "text": "모의 투자 엔진", "status": "todo" },
+            { "text": "위험 관리", "status": "todo" },
+            { "text": "대시보드와 알림", "status": "todo" }
+          ]
+        },
+        {
+          "no": 4,
+          "title": "ML 모델과 스캘핑",
+          "status": "todo",
+          "exit": "학습에 쓰지 않은 기간으로 합격 또는 탈락 판정",
+          "tasks": [
+            { "text": "체결 데이터로 decision 모델 학습", "status": "todo" },
+            { "text": "호가 데이터를 4주 이상 모아 비교", "status": "todo" },
+            { "text": "스캘핑 합격 여부 판정", "status": "todo" }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "장기 목표",
+      "title": "LLM 판단을 더하고 실거래로 옮겨도 되는지 심사한다",
+      "stages": [
+        {
+          "no": 5,
+          "title": "LLM 국면 판단",
+          "status": "todo",
+          "exit": "승인 절차를 거쳐 모의 계좌에 적용",
+          "tasks": [
+            { "text": "LLM 시장 국면 판단", "status": "todo" },
+            { "text": "전략 제안서와 자동 백테스트", "status": "todo" },
+            { "text": "사용자 승인 절차", "status": "todo" }
+          ]
+        },
+        {
+          "no": 6,
+          "title": "실거래 심사",
+          "status": "todo",
+          "exit": "심사 기준 충족, 그 시점의 규제 확인",
+          "tasks": [
+            { "text": "모의 투자 8주 이상, 가동률 99% 이상", "status": "todo" },
+            { "text": "비용을 뺀 수익 플러스, 최대 낙폭 15% 미만", "status": "todo" },
+            { "text": "실거래 거래소와 규제 확인", "status": "todo" }
+          ]
+        }
+      ]
+    }
+  ]
+}

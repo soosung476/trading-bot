@@ -52,6 +52,10 @@ docker compose logs -f
 
 봇은 서버의 `/srv/trading-bot`에서 돌고, 수집한 데이터는 그 아래 `data/`에 쌓인다. 저장소가 공개되어 있으므로 서버 주소와 키는 커밋하지 않는다.
 
+## 진행 현황 페이지
+
+https://bot.soosungcloud.com 에서 볼 수 있다. `site/progress.json`의 단계별 상태(`done`, `doing`, `todo`)를 고쳐 `main`에 올리면 GitHub Pages에 자동으로 배포된다.
+
 ## 개발
 
 ```sh
@@ -60,4 +64,10 @@ uv run ruff check .
 uv run mypy
 ```
 
-설계와 설정값의 근거는 [설계서](docs/SPEC.md)에 있다.
+## 문서
+
+| 문서 | 내용 |
+|---|---|
+| [STATUS](docs/STATUS.md) | 어디까지 했고 다음이 무엇인지 |
+| [phases](docs/phases/) | 단계별 코드 위치, 확인한 값, 주의할 점 |
+| [SPEC](docs/SPEC.md) | 설계와 설정값의 근거 |

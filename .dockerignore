@@ -3,6 +3,8 @@
 .env
 data
 docs
+site
+.github
 tests
 **/__pycache__
 .pytest_cache

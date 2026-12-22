@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>트레이딩 봇 진행 현황</title>
+<meta name="description" content="바이낸스 선물 모의 투자 봇의 단계별 진행 현황">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23135e54'/><path d='M3 11l3-4 3 2 4-5' stroke='white' stroke-width='1.8' fill='none'/></svg>">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f7f6; --panel: #fff; --ink: #16211e; --muted: #566661; --line: #d5ddda;
+  --accent: #135e54; --on-accent: #fff; --soft: #e0eeea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111816; --panel: #192320; --ink: #e8efec; --muted: #9dafa9; --line: #32413c;
+    --accent: #72cbb9; --on-accent: #0d1f1b; --soft: #20372f;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); word-break: keep-all; overflow-wrap: anywhere;
+  font: 16px/1.6 "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 56px; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: var(--accent); }
+h1 { font-size: 1rem; font-weight: 600; color: var(--muted); }
+.now { font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.35; font-weight: 700; max-width: 32em; margin-top: 8px; text-wrap: balance; }
+.next { color: var(--muted); margin-top: 10px; }
+
+.track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 32px 0 40px; }
+.track li { border-top: 6px solid var(--line); padding-top: 8px; font-size: .875rem; color: var(--muted); }
+.track li.done { border-color: var(--accent); }
+.track li.doing { border-image: linear-gradient(90deg, var(--accent) 50%, var(--line) 50%) 1; color: var(--ink); font-weight: 700; }
+
+.goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+.goal > h2 { font-size: 1.25rem; }
+.goal > p { color: var(--muted); margin: 4px 0 14px; }
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 12px; }
+.stage.doing { border: 2px solid var(--accent); padding: 17px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+h3 { font-size: 1.0625rem; }
+.state { flex: none; font-size: .8125rem; font-weight: 600; padding: 1px 8px; border-radius: 4px; color: var(--muted); border: 1px solid var(--line); }
+.done > .head .state { background: var(--soft); color: var(--accent); border-color: transparent; }
+.doing > .head .state { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.tasks { margin: 12px 0; }
+.tasks li { display: grid; grid-template-columns: 22px 1fr; padding: 3px 0; }
+.tasks li.todo { color: var(--muted); }
+.tasks li.doing { font-weight: 600; }
+.mark { color: var(--accent); font-weight: 700; }
+.todo .mark { color: var(--muted); }
+.timer { font-size: .875rem; font-weight: 400; color: var(--muted); }
+.exit { font-size: .875rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+footer { margin-top: 28px; font-size: .875rem; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 860px) {
+  main { padding: 28px 16px 40px; }
+  .goals { grid-template-columns: 1fr; }
+
+  .track { margin: 24px 0 32px; }
+  .track .name { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>트레이딩 봇 진행 현황</h1>
+  <p class="now" id="now">불러오는 중입니다.</p>
+  <p class="next" id="next"></p>
+  <ol class="track" id="track" aria-label="전체 6단계"></ol>
+  <div class="goals" id="goals"></div>
+  <footer>
+    <p><span id="updated"></span> 실제 돈을 쓰지 않는 모의 투자 프로젝트입니다.
+    <a href="https://github.com/soosung476/trading-bot">코드</a> ·
+    <a href="https://github.com/soosung476/trading-bot/blob/main/docs/SPEC.md">설계서</a></p>
+  </footer>
+</main>
+<noscript>이 페이지를 보려면 JavaScript를 켜 주세요.</noscript>
+<script>
+const LABEL = { done: "완료", doing: "진행 중", todo: "예정" };
+const MARK = { done: "✓", doing: "▸", todo: "○" };
+const $ = (id) => document.getElementById(id);
+
+function el(tag, cls, ...children) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  node.append(...children);
+  return node;
+}
+
+function timerText(task) {
+  const end = new Date(task.end);
+  const when = end.toLocaleString("ko-KR", {
+    timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "numeric", minute: "2-digit",
+  });
+  // 시간이 지났다고 성공한 것은 아니므로 완료로 바꾸지 않는다.
+  return Date.now() < end ? `${when}에 끝날 예정` : `${when}에 시험 시간이 끝나 결과를 확인할 차례`;
+}
+
+function taskItem(task) {
+  const mark = el("span", "mark", MARK[task.status]);
+  mark.setAttribute("aria-hidden", "true");
+  const body = el("span", "", task.text, el("span", "sr", ` (${LABEL[task.status]})`));
+  if (task.status === "doing" && task.end) body.append(el("div", "timer", timerText(task)));
+  return el("li", task.status, mark, body);
+}
+
+function stageCard(stage) {
+  return el("section", `stage ${stage.status}`,
+    el("div", "head", el("h3", "", `${stage.no}단계 ${stage.title}`), el("span", "state", LABEL[stage.status])),
+    el("ul", "tasks", ...stage.tasks.map(taskItem)),
+    el("p", "exit", `완료 조건: ${stage.exit}`));
+}
+
+fetch("progress.json", { cache: "no-cache" })
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    $("now").textContent = data.now;
+    $("next").textContent = data.next;
+    $("updated").textContent = `${data.updated} 기준.`;
+    const stages = data.goals.flatMap((g) => g.stages);
+    $("track").append(...stages.map((s) =>
+      el("li", s.status, `${s.no}`, el("span", "name", `. ${s.title}`), el("span", "sr", ` ${LABEL[s.status]}`))));
+    $("goals").append(...data.goals.map((g) =>
+      el("section", "goal", el("h2", "", g.term), el("p", "", g.title), ...g.stages.map(stageCard))));
+  })
+  .catch(() => { $("now").textContent = "현황을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."; });
+</script>
+</body>
+</html>
