@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>트레이딩 봇 진행 현황</title>
-<meta name="description" content="바이낸스 선물 모의 투자 봇의 단계별 진행 현황">
+<title>트레이딩 봇</title>
+<meta name="description" content="바이낸스 선물 모의 투자 봇의 진행 현황과 배포 과정">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23135e54'/><path d='M3 11l3-4 3 2 4-5' stroke='white' stroke-width='1.8' fill='none'/></svg>">
 <style>
 :root {
@@ -36,6 +36,12 @@ h1 { font-size: 1rem; font-weight: 600; color: var(--muted); }
 .track li.done { border-color: var(--accent); }
 .track li.doing { border-image: linear-gradient(90deg, var(--accent) 50%, var(--line) 50%) 1; color: var(--ink); font-weight: 700; }
 
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin: 12px 0 32px; }
+.tabs a { padding: 10px 0; margin-bottom: -1px; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; text-decoration: none; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current] { color: var(--ink); border-color: var(--accent); }
+.asof { margin-top: 16px; font-size: .875rem; color: var(--muted); }
+
 .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
 .goal > h2 { font-size: 1.25rem; }
 .goal > p { color: var(--muted); margin: 4px 0 14px; }
@@ -54,6 +60,45 @@ h3 { font-size: 1.0625rem; }
 .todo .mark { color: var(--muted); }
 .timer { font-size: .875rem; font-weight: 400; color: var(--muted); }
 .exit { font-size: .875rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+.guide > section { margin-top: 48px; }
+.guide h2 { font-size: 1.375rem; line-height: 1.4; }
+.guide h3 { margin-top: 28px; }
+.guide section > p { max-width: 44em; margin-top: 8px; }
+figure { margin: 20px 0 0; }
+.canvas { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+.canvas svg { display: block; width: 100%; min-width: 820px; height: auto; color: var(--ink); }
+figcaption { margin-top: 10px; font-size: .875rem; color: var(--muted); max-width: 52em; }
+svg text { font-size: 14px; fill: currentColor; text-anchor: middle; }
+svg .b { font-weight: 700; font-size: 15px; }
+svg .s { font-size: 13px; fill: var(--muted); }
+svg .l { text-anchor: start; }
+svg .r { text-anchor: end; }
+svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+svg .hot { fill: var(--soft); stroke: var(--accent); stroke-width: 2; }
+svg .gap { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+svg .line { fill: none; stroke: currentColor; stroke-width: 1.5; }
+svg .manual { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+.steps { counter-reset: step; margin-top: 20px; }
+.steps > li { counter-increment: step; position: relative; padding: 0 0 24px 44px; }
+.steps > li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: .875rem; line-height: 28px; text-align: center;
+}
+.steps h3 { margin: 0; }
+.steps p { max-width: 44em; }
+.guide figure + p, .steps pre + p { margin-top: 16px; }
+.who { font-size: .8125rem; font-weight: 600; color: var(--muted); margin-left: 6px; }
+pre { margin: 10px 0 0; padding: 12px 14px; overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+code { font: .875rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.terms { display: grid; grid-template-columns: 11em 1fr; margin: 16px 0 0; }
+.terms dt, .terms dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
+.terms dt { font-weight: 600; padding-right: 16px; }
+details { border-top: 1px solid var(--line); padding: 12px 0; max-width: 52em; }
+details:first-of-type { margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin-top: 8px; }
+.swipe { display: none; }
+[hidden] { display: none; }
 footer { margin-top: 28px; font-size: .875rem; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 860px) {
@@ -62,18 +107,202 @@ footer { margin-top: 28px; font-size: .875rem; color: var(--muted); }
 
   .track { margin: 24px 0 32px; }
   .track .name { display: none; }
+  .canvas { padding: 14px; }
+  .swipe { display: block; }
+  .terms { grid-template-columns: 1fr; }
+  .terms dt { padding-bottom: 0; }
+  .terms dd { border-top: 0; padding-top: 2px; }
 }
 </style>
 </head>
 <body>
 <main>
-  <h1>트레이딩 봇 진행 현황</h1>
+  <h1>트레이딩 봇</h1>
+  <nav class="tabs" aria-label="페이지 탭">
+    <a href="#status">진행 현황</a>
+    <a href="#deploy">배포 과정</a>
+  </nav>
+
+  <div id="view-status">
   <p class="now" id="now">불러오는 중입니다.</p>
   <p class="next" id="next"></p>
   <ol class="track" id="track" aria-label="전체 6단계"></ol>
   <div class="goals" id="goals"></div>
+  <p class="asof" id="updated"></p>
+  </div>
+
+  <div id="view-deploy" class="guide" hidden>
+    <p class="now">GitHub에 올리면 현황 페이지는 저절로 바뀌고, 봇은 관리자가 서버에서 배포해야 바뀝니다.</p>
+    <p class="next">코드를 고친 뒤 실제로 반영되기까지의 과정을 그림과 명령으로 정리했습니다.</p>
+
+    <section>
+      <h2>전체 흐름</h2>
+      <figure>
+        <div class="canvas" tabindex="0" role="group" aria-label="그림 1">
+        <svg viewBox="0 0 1000 330" role="img" aria-label="GitHub에 올린 코드가 현황 페이지로는 자동으로, 봇 서버로는 관리자의 실행을 거쳐 반영되는 흐름">
+          <defs><marker id="a1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+          <rect class="box" x="10" y="138" width="150" height="64" rx="6"/>
+          <text class="b" x="85" y="166">내 컴퓨터</text>
+          <text class="s" x="85" y="187">코드 수정과 검사</text>
+          <rect class="box" x="270" y="138" width="160" height="64" rx="6"/>
+          <text class="b" x="350" y="166">GitHub</text>
+          <text class="s" x="350" y="187">main 브랜치</text>
+          <rect class="box" x="560" y="50" width="170" height="64" rx="6"/>
+          <text class="b" x="645" y="78">GitHub Actions</text>
+          <text class="s" x="645" y="99">site/가 바뀌면 실행</text>
+          <rect class="box" x="830" y="50" width="160" height="64" rx="6"/>
+          <text class="b" x="910" y="78">GitHub Pages</text>
+          <text class="s" x="910" y="99">현황 페이지 공개</text>
+          <rect class="hot" x="560" y="226" width="170" height="64" rx="6"/>
+          <text class="b" x="645" y="254">가비아 서버</text>
+          <text class="s" x="645" y="275">git pull</text>
+          <rect class="hot" x="830" y="226" width="160" height="64" rx="6"/>
+          <text class="b" x="910" y="254">수집기 컨테이너</text>
+          <text class="s" x="910" y="275">새 코드로 시세 수집</text>
+          <path class="line" d="M160 170H268" marker-end="url(#a1)"/>
+          <text class="" x="214" y="160">git push</text>
+          <path class="line" d="M430 158H495V82H558" marker-end="url(#a1)"/>
+          <text class="r" x="485" y="114">자동 실행</text>
+          <path class="line manual" d="M430 182H495V258H558" marker-end="url(#a1)"/>
+          <text class="r" x="485" y="238">관리자가 실행</text>
+          <path class="line" d="M730 82H828" marker-end="url(#a1)"/>
+          <text class="" x="779" y="72">배포</text>
+          <path class="line manual" d="M730 258H828" marker-end="url(#a1)"/>
+          <text class="" x="779" y="248">빌드, 교체</text>
+          <text class="b l" x="560" y="30">현황 페이지</text>
+          <text class="b l" x="560" y="316">봇</text>
+        </svg>
+        </div>
+        <figcaption><span class="swipe">그림을 옆으로 밀면 이어서 볼 수 있습니다.</span>그림 1. 실선은 git push 한 번으로 이어지는 길이고, 점선은 관리자가 서버에서 명령을 실행해야 이어지는 길입니다.</figcaption>
+      </figure>
+
+      <p>봇을 자동으로 배포하지 않는 이유는 배포할 때마다 시세가 몇 초씩 비기 때문입니다. 진행 중인 시험이 끊기지 않도록 사람이 시점을 고릅니다.</p>
+    </section>
+
+    <section>
+      <h2>봇을 배포하는 동안 일어나는 일</h2>
+      <figure>
+        <div class="canvas" tabindex="0" role="group" aria-label="그림 2">
+        <svg viewBox="0 0 1000 244" role="img" aria-label="이미지를 빌드하는 동안에는 기존 수집기가 계속 돌고, 컨테이너를 교체할 때만 시세가 잠깐 비는 과정">
+          <defs><marker id="a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+          <text class="b l" x="10" y="57">명령</text>
+          <text class="b l" x="10" y="133">시세 수집</text>
+          <rect class="box" x="100" y="30" width="120" height="44" rx="6"/>
+          <text class="" x="160" y="57">git pull</text>
+          <rect class="box" x="230" y="30" width="270" height="44" rx="6"/>
+          <text class="" x="365" y="57">이미지 빌드</text>
+          <rect class="box" x="510" y="30" width="150" height="44" rx="6"/>
+          <text class="" x="585" y="57">컨테이너 교체</text>
+          <rect class="box" x="670" y="30" width="170" height="44" rx="6"/>
+          <text class="" x="755" y="57">상태 점검</text>
+          <rect class="box" x="850" y="30" width="140" height="44" rx="6"/>
+          <text class="" x="920" y="57">healthy</text>
+          <rect class="box" x="100" y="106" width="430" height="44" rx="6"/>
+          <text class="" x="315" y="133">기존 수집기가 계속 받음</text>
+          <rect class="gap" x="536" y="106" width="118" height="44" rx="6"/>
+          <text class="b" x="595" y="133">빈 구간 약 7초</text>
+          <rect class="hot" x="660" y="106" width="330" height="44" rx="6"/>
+          <text class="" x="825" y="133">새 수집기가 이어서 받음</text>
+          <path class="line" d="M595 150V192" marker-end="url(#a2)"/>
+          <text class="l" x="608" y="177">새 수집기가 기록</text>
+          <rect class="box" x="515" y="194" width="160" height="40" rx="6"/>
+          <text class="" x="595" y="219">data/gaps/</text>
+        </svg>
+        </div>
+        <figcaption><span class="swipe">그림을 옆으로 밀면 이어서 볼 수 있습니다.</span>그림 2. 빌드하는 동안에는 기존 수집기가 계속 돌고, 컨테이너를 바꿀 때만 시세가 빕니다. 7초는 로컬에서 재시작해 잰 값이며, 칸의 너비는 실제 시간과 비례하지 않습니다.</figcaption>
+      </figure>
+
+      <p>새 수집기는 상태 파일에서 마지막으로 받은 번호를 읽습니다. 처음 받은 번호와 이어지지 않으면 그 사이를 <code>data/gaps/</code>에 적어, 나중에 분석할 때 뺄 수 있게 합니다. 번호가 없는 강제 청산 데이터는 기록되지 않습니다.</p>
+    </section>
+
+    <section>
+      <h2>봇 배포 순서</h2>
+      <ol class="steps">
+        <li><h3>내 컴퓨터에서 검사한다<span class="who">팀원, 관리자</span></h3>
+          <p>하나라도 실패하면 올리지 않습니다.</p>
+<pre><code>uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy</code></pre></li>
+        <li><h3>GitHub의 main에 올린다<span class="who">팀원, 관리자</span></h3>
+          <p>저장소가 공개되어 있으므로 서버 주소, SSH 키, API 키가 들어가지 않았는지 먼저 확인합니다. 이 단계까지는 서버의 봇이 바뀌지 않습니다.</p>
+<pre><code>git status
+git add &lt;고친 파일&gt;
+git commit -m "무엇을 바꿨는지"
+git push origin main</code></pre></li>
+        <li><h3>진행 중인 시험이 없는지 본다<span class="who">관리자</span></h3>
+          <p><a href="https://github.com/soosung476/trading-bot/blob/main/docs/STATUS.md">STATUS 문서</a>의 "진행 중"을 확인합니다. 시험 중이면 끝날 때까지 배포하지 않습니다.</p></li>
+        <li><h3>서버에서 배포한다<span class="who">관리자</span></h3>
+          <p>새 코드를 받고, 이미지를 만들고, 컨테이너를 바꿉니다.</p>
+<pre><code>cd /srv/trading-bot
+git pull
+sudo docker compose up -d --build</code></pre></li>
+        <li><h3>제대로 돌아가는지 확인한다<span class="who">관리자</span></h3>
+          <p>첫 번째 명령이 보여 주는 STATUS 칸이 <code>healthy</code>여야 합니다. 두 번째 명령으로는 배포하는 동안 비었던 구간을 봅니다.</p>
+<pre><code>sudo docker compose ps
+tail -n 3 data/gaps/*.jsonl</code></pre>
+          <p>팀원은 서버에 접속해 아래 명령으로 수집 여부를 볼 수 있습니다. 파일 이름이 나오면 최근 1분 안에 갱신된 것입니다.</p>
+<pre><code>find /srv/trading-bot/data/status/*.json -mmin -1</code></pre></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>이 페이지가 열리는 과정</h2>
+      <p>현황 페이지는 봇 서버가 아니라 GitHub에 있습니다. 그래서 봇 서버가 멈춰도 이 페이지는 열립니다.</p>
+      <figure>
+        <div class="canvas" tabindex="0" role="group" aria-label="그림 3">
+        <svg viewBox="0 0 1000 270" role="img" aria-label="브라우저가 Namecheap DNS에서 GitHub Pages의 위치를 안내받은 뒤 GitHub Pages에서 페이지를 받는 과정">
+          <defs><marker id="a3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+          <rect class="box" x="10" y="10" width="170" height="250" rx="6"/>
+          <text class="b" x="95" y="132">팀원의 브라우저</text>
+          <text class="s" x="95" y="153">주소를 입력</text>
+          <rect class="box" x="770" y="10" width="220" height="90" rx="6"/>
+          <text class="b" x="880" y="51">Namecheap DNS</text>
+          <text class="s" x="880" y="72">이름을 주소로 안내</text>
+          <rect class="box" x="770" y="170" width="220" height="90" rx="6"/>
+          <text class="b" x="880" y="211">GitHub Pages</text>
+          <text class="s" x="880" y="232">site/ 폴더의 파일 보관</text>
+          <path class="line" d="M180 40H768" marker-end="url(#a3)"/>
+          <text class="" x="475" y="30">① bot.soosungcloud.com은 어디에 있나?</text>
+          <path class="line" d="M770 78H182" marker-end="url(#a3)"/>
+          <text class="" x="475" y="68">② soosung476.github.io로 가면 된다 (CNAME)</text>
+          <path class="line" d="M180 200H768" marker-end="url(#a3)"/>
+          <text class="" x="475" y="190">③ bot.soosungcloud.com 페이지를 요청</text>
+          <path class="line" d="M770 238H182" marker-end="url(#a3)"/>
+          <text class="" x="475" y="228">④ HTML과 progress.json</text>
+        </svg>
+        </div>
+        <figcaption><span class="swipe">그림을 옆으로 밀면 이어서 볼 수 있습니다.</span>그림 3. 도메인은 위치만 알려 주고, 페이지는 GitHub Pages가 보냅니다. ②와 ③ 사이에 github.io 이름을 IP 주소로 바꾸는 과정이 한 번 더 있지만 그림에서는 뺐습니다.</figcaption>
+      </figure>
+
+      <p>내용을 고치려면 <code>site/progress.json</code>을 수정해 main에 올립니다. 진행 상황은 저장소의 <a href="https://github.com/soosung476/trading-bot/actions">Actions 탭</a>에서 볼 수 있습니다.</p>
+    </section>
+
+    <section>
+      <h2>용어</h2>
+      <dl class="terms">
+        <dt>이미지</dt><dd>코드와 실행에 필요한 라이브러리를 한데 묶은 것. <a href="https://github.com/soosung476/trading-bot/blob/main/Dockerfile">Dockerfile</a>에 만드는 방법이 적혀 있습니다.</dd>
+        <dt>컨테이너</dt><dd>이미지를 실행한 것. 컨테이너를 새로 만들어도 <code>data/</code>는 서버 폴더에 있어 남습니다.</dd>
+        <dt>Docker Compose</dt><dd>컨테이너를 어떤 설정으로 띄울지 <a href="https://github.com/soosung476/trading-bot/blob/main/compose.yaml">compose.yaml</a>에 적어 두고 명령 하나로 실행하는 도구입니다.</dd>
+        <dt>healthcheck</dt><dd>30초마다 수집기가 상태를 갱신하는지, 데이터가 들어오는지, 디스크가 충분한지 검사합니다.</dd>
+        <dt>GitHub Actions</dt><dd>GitHub에 코드가 올라오면 정해 둔 작업을 대신 실행합니다. 여기서는 <a href="https://github.com/soosung476/trading-bot/blob/main/.github/workflows/pages.yml">pages.yml</a>이 현황 페이지를 배포합니다.</dd>
+        <dt>CNAME</dt><dd>한 도메인 이름을 다른 이름으로 연결하는 DNS 레코드입니다.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>확인 문제</h2>
+      <details><summary>수집기 코드를 고쳐 main에 올렸습니다. 서버의 봇도 바뀌었을까요?</summary>
+        <p>아닙니다. 관리자가 서버에서 <code>git pull</code>과 <code>docker compose up -d --build</code>를 실행해야 바뀝니다.</p></details>
+      <details><summary>빌드가 5분 걸리면 시세도 5분 동안 빌까요?</summary>
+        <p>아닙니다. 빌드하는 동안에는 기존 수집기가 계속 돌고, 컨테이너를 교체하는 몇 초만 빕니다.</p></details>
+      <details><summary>24시간 연속 수집을 시험하는 중에 급하지 않은 수정이 생겼습니다. 어떻게 할까요?</summary>
+        <p>main에 올려 두고 서버 배포는 시험이 끝난 뒤에 합니다. 지금 배포하면 빈 구간이 생겨 시험을 처음부터 다시 해야 합니다.</p></details>
+    </section>
+  </div>
+
   <footer>
-    <p><span id="updated"></span> 실제 돈을 쓰지 않는 모의 투자 프로젝트입니다.
+    <p>실제 돈을 쓰지 않는 모의 투자 프로젝트입니다.
     <a href="https://github.com/soosung476/trading-bot">코드</a> ·
     <a href="https://github.com/soosung476/trading-bot/blob/main/docs/SPEC.md">설계서</a></p>
   </footer>
@@ -83,6 +312,18 @@ footer { margin-top: 28px; font-size: .875rem; color: var(--muted); }
 const LABEL = { done: "완료", doing: "진행 중", todo: "예정" };
 const MARK = { done: "✓", doing: "▸", todo: "○" };
 const $ = (id) => document.getElementById(id);
+
+function showTab() {
+  const tab = location.hash === "#deploy" ? "deploy" : "status";
+  for (const link of document.querySelectorAll(".tabs a")) {
+    const on = link.hash === `#${tab}`;
+    $(`view-${link.hash.slice(1)}`).hidden = !on;
+    if (on) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+  }
+  document.title = tab === "deploy" ? "트레이딩 봇 배포 과정" : "트레이딩 봇 진행 현황";
+}
+addEventListener("hashchange", showTab);
+showTab();
 
 function el(tag, cls, ...children) {
   const node = document.createElement(tag);

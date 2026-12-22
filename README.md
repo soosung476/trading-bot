@@ -56,6 +56,8 @@ docker compose logs -f
 
 https://bot.soosungcloud.com 에서 볼 수 있다. `site/progress.json`의 단계별 상태(`done`, `doing`, `todo`)를 고쳐 `main`에 올리면 GitHub Pages에 자동으로 배포된다.
 
+배포 과정은 [배포 과정 탭](https://bot.soosungcloud.com/#deploy)에 그림으로 정리했다. 배포 방법이 바뀌면 `site/index.html`의 그 탭도 함께 고친다.
+
 ## 개발
 
 ```sh
