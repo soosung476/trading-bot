@@ -5,40 +5,32 @@
 ## 읽는 순서
 
 1. [docs/STATUS.md](docs/STATUS.md): 어디까지 했고 다음이 무엇인지. 항상 여기서 시작한다.
-2. `docs/phases/`: 맡은 단계의 문서 하나만 읽는다. 코드 위치, 결정한 이유, 확인한 값, 주의할 점이 있다.
-3. [docs/SPEC.md](docs/SPEC.md): 전략, 위험 한도, 심사 기준이 필요할 때 해당 장만 읽는다. 다른 문서와 다르면 SPEC이 맞다.
+2. `docs/phases/`: 맡은 단계의 문서 하나만 읽는다.
+3. [docs/SPEC.md](docs/SPEC.md): 필요할 때 해당 장만 읽는다.
 
-코드 조사를 다른 에이전트에게 맡길 때는 프롬프트에 해당 단계 문서의 경로를 적는다.
+무엇이 어느 문서에 있는지, 검증 명령, 코드 규약, 지킬 것은 하위 에이전트와 함께 쓰는 아래 파일에 있다.
 
-## 찾는 곳
+@.claude/PROJECT.md
 
-| 알고 싶은 것 | 문서 | 코드 |
+## 일하는 방식
+
+| 역할 | 모델 | 하는 일 |
 |---|---|---|
-| 시세 수집, 저장 형식, 누락 기록, 배포, 서버 점검 | [1-collector](docs/phases/1-collector.md) | `src/tradingbot/collector/` |
-| 과거 데이터, 체결 시뮬레이터, 추세 백테스트 | [2-backtest](docs/phases/2-backtest.md) | 없음 |
-| 모의 투자 엔진, 위험 관리, 대시보드, 알림 | [3-paper-trading](docs/phases/3-paper-trading.md) | 없음 |
-| 스캘핑, decision 모델 | [4-scalping](docs/phases/4-scalping.md) | 없음 |
-| LLM 국면 판단, 전략 제안 | [5-llm-regime](docs/phases/5-llm-regime.md) | 없음 |
-| 실거래 심사, 규제 | [6-live-review](docs/phases/6-live-review.md) | 없음 |
-| 실행 방법, 팀원의 서버 접속 | [README](README.md) | |
-| 공개 진행 현황 페이지 | [README](README.md) | `site/`, `.github/workflows/pages.yml` |
+| 리드(메인 세션) | 세션에서 고른 모델 | 완료 기준 합의, 작업 나누기, 결과 판단과 보고 |
+| `explorer` | Sonnet 5.6 · low | 코드와 자료 조사. 파일을 고치지 않는다 |
+| `developer`, `fixer` | 리드가 작업마다 고름 | 구현, 지적받은 곳 수정 |
+| `reviewer` | Opus 5.6 · high | 작성자의 설명 없이 스펙과 코드만 보고 검수 |
 
-## 검사
+**평소 작업(Track 1).** 조사, 문구와 설정 수정, 간단한 버그 수정은 메인 세션이 직접 한다. 고친 뒤에는 관련 검증 명령을 실행한다.
 
-```sh
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy
-```
+**`dev` 워크플로(Track 2).** 완료 기준이 분명한 새 기능, 손익·주문·위험 한도 계산, 여러 파일에 걸친 변경에 쓴다. 사용자가 "dev 워크플로로"라고 요청하거나 제안에 동의했을 때만, 아래 순서로 실행한다.
 
-푸시하면 `.github/workflows/test.yml`이 같은 검사를 돌린다. 검사를 더하거나 빼면 두 곳을 함께 고친다.
+1. 다른 일을 하기 전에 [docs/dev-workflow.md](docs/dev-workflow.md)를 Read로 읽는다. 입력값, 작업 나누기, 모델 등급, 결과 처리 방법은 이 문서에만 있다.
+2. 그 절차대로 완료 기준을 정하고 작업을 나눈 뒤, **Workflow 도구**로 `Workflow({name: "dev", args: {…}})`를 호출한다. `dev` 스킬로는 부르지 않는다.
 
-## 지킬 것
+**조사 맡기기.** 조사할 범위가 넓으면 내장 `Explore` 대신 `explorer`에게 맡기고, 프롬프트에 해당 단계 문서의 경로를 적는다. 에이전트를 부를 때 `model`과 `effort`는 넘기지 않는다. 넘기면 정해 둔 값 대신 그 값이 쓰인다.
 
-- 서버 주소, SSH 키, 팀원 계정, API 키를 커밋하지 않는다. 바이낸스 추천인 링크도 넣지 않는다.
-- 실제 주문을 내는 기능은 6단계 심사를 통과하고 사용자가 명시적으로 요청하기 전에는 만들지 않는다.
-- 배포, 수집기 재시작, 서버 재부팅은 시세에 빈 구간을 만든다. 하기 전에 STATUS.md에서 진행 중인 시험을 확인한다.
+커밋과 푸시는 사용자가 요청할 때만 한다.
 
 ## 작업을 끝낼 때
 

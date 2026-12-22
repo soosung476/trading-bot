@@ -9,3 +9,7 @@ dist/
 .mypy_cache/
 .ruff_cache/
 .DS_Store
+
+# Claude Code 개인 설정과 임시 작업 폴더
+.claude/settings.local.json
+.claude/worktrees/

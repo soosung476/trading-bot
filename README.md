@@ -52,6 +52,41 @@ docker compose logs -f
 
 봇은 서버의 `/srv/trading-bot`에서 돌고, 수집한 데이터는 그 아래 `data/`에 쌓인다. 저장소가 공개되어 있으므로 서버 주소와 키는 커밋하지 않는다.
 
+## Claude Code로 개발하기(팀원)
+
+저장소에 팀 공용 설정이 들어 있다. 저장소를 내려받아 그 폴더에서 Claude Code를 켜면 모두 같은 규칙과 같은 검수 기준으로 작업하게 된다.
+
+### 처음 한 번만
+
+1. 아래 세 가지를 설치한다. Claude 유료 요금제나 API(Console) 계정이 필요하다.
+   - [Git](https://git-scm.com/downloads). Windows에서는 Git for Windows를 설치한다. 이것이 없으면 위험한 git 명령을 막는 규칙이 적용되지 않는다.
+   - [uv](https://docs.astral.sh/uv/getting-started/installation/)
+   - [Claude Code](https://code.claude.com/docs/en/setup) 2.1.354 이상. `claude --version`으로 확인하고, 낮으면 `claude update`로 올린다. Homebrew나 WinGet으로 설치했으면 [업데이트 안내](https://code.claude.com/docs/en/setup#update-claude-code)를 따른다.
+2. 저장소를 내려받고 켠다. 이 폴더를 믿을 수 있는지 물으면 그렇다고 답한다.
+
+   ```sh
+   git clone https://github.com/soosung476/trading-bot.git
+   cd trading-bot
+   claude
+   ```
+
+3. Pro 요금제라면 Claude Code 안에서 `/config`를 입력하고 **Dynamic workflows**를 켠다.
+
+### 부탁하는 방법
+
+| 하고 싶은 일 | 말하는 방법 |
+|---|---|
+| 설명 듣기, 조사, 간단한 수정 | "수집기가 누락을 어떻게 찾는지 설명해 줘" |
+| 꼼꼼히 검수받아야 하는 기능 | "2단계의 펀딩비 내려받기를 **dev 워크플로로** 만들어 줘" |
+
+`dev` 워크플로를 쓰면 구현한 에이전트와 다른 에이전트가 검수한다. 검수자는 구현한 쪽의 설명을 받지 않고, 처음에 정한 완료 기준과 코드만 본다. 문제가 나오면 고치고 다시 검수한다.
+
+- 여러 에이전트가 돌아가서 사용량이 많이 든다. 작은 수정은 평소처럼 부탁한다.
+- 중간에 테스트 같은 명령을 실행해도 되는지 물어본다. "다시 묻지 않기"를 고르면 다음부터 묻지 않는다.
+- 작업은 브랜치에서 하고 PR로 올린다. "작업 브랜치를 만들고 시작해 줘", "PR로 올려 줘"라고 부탁하면 된다.
+
+역할별 모델은 [CLAUDE.md](CLAUDE.md)에, 자세한 절차는 [dev-workflow](docs/dev-workflow.md)에 있다.
+
 ## 진행 현황 페이지
 
 https://bot.soosungcloud.com 에서 볼 수 있다. `site/progress.json`의 단계별 상태(`done`, `doing`, `todo`)를 고쳐 `main`에 올리면 GitHub Pages에 자동으로 배포된다.
@@ -76,3 +111,4 @@ uv run mypy
 | [STATUS](docs/STATUS.md) | 어디까지 했고 다음이 무엇인지 |
 | [phases](docs/phases/) | 단계별 코드 위치, 확인한 값, 주의할 점 |
 | [SPEC](docs/SPEC.md) | 설계와 설정값의 근거 |
+| [dev-workflow](docs/dev-workflow.md) | 여러 에이전트로 구현하고 검수하는 절차 |
