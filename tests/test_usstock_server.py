@@ -429,6 +429,18 @@ async def test_subscriber_keeps_only_the_latest():
         await asyncio.wait_for(subscriber.next(), 0.01)
 
 
+async def test_drop_discards_waiting_quotes_only():
+    subscriber = relay_module.Subscriber()
+    subscriber.offer(("book", "US.AAPL"), "old")
+    subscriber.offer_status(True, "on")
+    subscriber.forget_quotes()
+    assert await subscriber.next() == "on"
+    subscriber.offer(("book", "US.AAPL"), "old")
+    subscriber.forget_quotes()
+    with pytest.raises(TimeoutError):
+        await asyncio.wait_for(subscriber.next(), 0.01)
+
+
 async def test_drop_is_kept_for_a_slow_browser():
     """끊겼다 돌아온 것이 하나로 합쳐지면 화면이 과거 봉을 다시 받지 않는다."""
     subscriber = relay_module.Subscriber()
@@ -682,6 +694,47 @@ async def test_reconnects_and_reloads_candles(config, site, moomoo, rest):
         await until(lambda: page.of("book"))
 
     assert moomoo.actions() == [["auth", "subscribe"]] * 2
+
+
+async def test_old_quotes_are_gone_after_reconnecting(config, site, moomoo, clock):
+    async with running(config, site) as server, browser(server) as page:
+        await until(lambda: moomoo.live)
+        await moomoo.push(quote(), book(price=100.0))
+        await until(lambda: page.of("quote") and page.of("book"))
+        moomoo.live[0].transport.abort()
+        await until(lambda: len(moomoo.live) == 2 and page.of("status")[-1]["connected"])
+        async with browser(server) as late:
+            await until(lambda: late.of("status"))
+            await moomoo.push(book(price=101.0))
+            await until(lambda: late.of("book"))
+            assert [m["asks"][0][0] for m in late.of("book")] == [101.0]
+            assert late.of("quote") == []
+
+
+async def test_old_quotes_are_gone_after_rejection(config, site, moomoo, clock):
+    async with running(config, site) as server, browser(server) as page:
+        await until(lambda: moomoo.live)
+        await moomoo.push(quote(), book())
+        await until(lambda: page.of("quote") and page.of("book"))
+        await moomoo.push({"id": "1", "code": 4002, "msg": "auth_failed"})
+        await until(lambda: page.of("status")[-1]["message"])
+        async with browser(server) as late:
+            await until(lambda: late.of("status"))
+            await asyncio.sleep(0.05)
+            assert [m["type"] for m in late.received] == ["status"]
+
+
+async def test_silent_connection_is_noticed(config, site, moomoo, monkeypatch):
+    """닫힌다는 신호 없이 응답만 멈춘 연결도 끊긴 것으로 보고 다시 연결한다."""
+    assert 2 * relay_module.PING_SECONDS < 12  # 실시간 시세 탭이 끊김으로 보는 시간
+    monkeypatch.setattr(relay_module, "PING_SECONDS", 0.1)
+    async with running(config, site) as server, browser(server) as page:
+        await until(lambda: page.of("status")[-1:] and page.of("status")[-1]["connected"])
+        await asyncio.sleep(0.5)
+        assert len(moomoo.live) == 1  # 응답하는 연결은 끊지 않는다
+        moomoo.live[0].transport.pause_reading()
+        await until(lambda: len(moomoo.live) == 2 and page.of("status")[-1]["connected"])
+        assert [m["connected"] for m in page.of("status")][-3:] == [True, False, True]
 
 
 async def test_status_is_repeated_while_no_quotes_come(config, site, moomoo, monkeypatch):

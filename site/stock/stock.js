@@ -86,6 +86,26 @@ function receiveQuote(quote) {
   }
 }
 
+function clearBook() {
+  for (const id of ["buy", "sell", "spread"]) $(id).textContent = "—";
+  $("ratio").classList.remove("ready");
+  $("asks").replaceChildren();
+  $("bids").replaceChildren();
+}
+
+/** 끊기기 전의 가격과 호가가 다시 연결된 뒤 지금 값처럼 보이지 않게 지운다. */
+function forgetQuotes() {
+  for (const tile of tiles.values()) {
+    tile.quote = tile.book = undefined;
+    tile.direction = "";
+    tile.button.querySelector("strong").textContent = "—";
+    changeLabel(tile.button.querySelector(".change"), null);
+  }
+  if (!symbol) return;
+  showQuote();
+  clearBook();
+}
+
 function renderBook() {
   const { book } = tiles.get(symbol) ?? {};
   if (!book) return;
@@ -201,10 +221,7 @@ function switchSymbol(next) {
   $("symbol").textContent = ticker(symbol);
   // 서버가 아직 회사 이름을 모르면 이름 자리에 티커가 온다.
   $("symbol").hidden = tile.name === ticker(symbol);
-  for (const id of ["buy", "sell", "spread"]) $(id).textContent = "—";
-  $("ratio").classList.remove("ready");
-  $("asks").replaceChildren();
-  $("bids").replaceChildren();
+  clearBook();
   showQuote();
   renderBook();
   switchInterval();
@@ -265,6 +282,7 @@ async function connect() {
       serverMessage = text ?? "";
       updateStatus();
     },
+    onLost: forgetQuotes,
     onConnect(recovered) {
       if (recovered) candles.reload();
       sparks.reload();

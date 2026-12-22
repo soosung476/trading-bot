@@ -157,13 +157,19 @@ export function watchSparks(signal, symbols, isTrading, onSpark) {
 
 /**
  * 중계 서버의 시세를 받는다. 반환하는 link는 연결 상태이고 connectionState로 판단한다.
+ * onLost()는 연결이 끊길 때 한 번 부른다. 그 전에 받은 시세는 더 이상 지금 값이 아니다.
  * onConnect(recovered)는 moomoo와 연결됐을 때 부르며, 끊겼다가 돌아온 것이면 recovered가 true다.
  */
-export function watchStream(signal, { onStatus, onConnect, onQuote, onBook, onCandle }) {
+export function watchStream(signal, { onStatus, onLost, onConnect, onQuote, onBook, onCandle }) {
   const link = { connected: null, receivedMs: 0, startedMs: Date.now() };
   const handlers = { quote: onQuote, book: onBook, candle: onCandle };
   let socket, timer, silence, delayMs = 1000;
 
+  function lose() {
+    const first = link.connected !== false;
+    link.connected = false;
+    if (first) onLost();
+  }
   function receive(message) {
     if (message.type !== "status") {
       handlers[message.type]?.(message);
@@ -173,7 +179,8 @@ export function watchStream(signal, { onStatus, onConnect, onQuote, onBook, onCa
     // 컴퓨터가 잠들었다 깨면 소켓이 닫히지 않은 채 메시지만 놓칠 수 있다.
     const lost = link.connected === false || (link.receivedMs > 0 && now - link.receivedMs >= statusTimeoutMs);
     const connecting = message.connected && (lost || link.connected === null);
-    link.connected = message.connected;
+    if (message.connected) link.connected = true;
+    else lose();
     link.receivedMs = now;
     onStatus(message.message);
     if (connecting) onConnect(lost);
@@ -196,7 +203,7 @@ export function watchStream(signal, { onStatus, onConnect, onQuote, onBook, onCa
     socket.onclose = () => {
       clearTimeout(silence);
       if (signal.aborted) return;
-      link.connected = false;
+      lose();
       onStatus("중계 서버와 연결이 끊겼습니다. 서버가 실행 중인지 확인해 주세요.");
       timer = setTimeout(connect, delayMs);
       delayMs = Math.min(delayMs * 2, 15000);
