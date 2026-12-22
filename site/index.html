@@ -37,7 +37,7 @@ h1 { font-size: 1rem; font-weight: 600; color: var(--muted); }
 .track li.doing { border-image: linear-gradient(90deg, var(--accent) 50%, var(--line) 50%) 1; color: var(--ink); font-weight: 700; }
 
 .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin: 12px 0 32px; }
-.tabs a { padding: 10px 0; margin-bottom: -1px; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; text-decoration: none; }
+.tabs a { padding: 10px 0; margin-bottom: -1px; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .tabs a:hover { color: var(--ink); }
 .tabs a[aria-current] { color: var(--ink); border-color: var(--accent); }
 .asof { margin-top: 16px; font-size: .875rem; color: var(--muted); }
@@ -113,6 +113,9 @@ footer { margin-top: 28px; font-size: .875rem; color: var(--muted); }
   .terms dt { padding-bottom: 0; }
   .terms dd { border-top: 0; padding-top: 2px; }
 }
+@media (max-width: 420px) {
+  .tabs { gap: 14px; font-size: .8125rem; }
+}
 </style>
 </head>
 <body>
@@ -120,6 +123,7 @@ footer { margin-top: 28px; font-size: .875rem; color: var(--muted); }
   <h1>트레이딩 봇</h1>
   <nav class="tabs" aria-label="페이지 탭">
     <a href="market/">실시간 시세</a>
+    <a href="stock/">주식 실시간 시세</a>
     <a href="#status">진행 현황</a>
     <a href="#deploy">배포 과정</a>
   </nav>

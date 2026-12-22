@@ -1,0 +1,11 @@
+# 거래가 많은 개별 종목과 지수 ETF를 섞어 시세 품질을 견준다.
+symbols: [US.AAPL, US.NVDA, US.TSLA, US.SPY, US.QQQ]
+data_dir: data/usstock
+
+# SSH 터널을 거칠 때 실제로 연결할 곳. TLS 인증서는 그대로 원래 서버 이름으로 검증한다.
+# connect_host: 127.0.0.1
+# connect_port: 8443
+
+# 중계 서버(serve)가 과거 봉과 종목 이름을 묻는 조회 API도 따로 지정한다.
+# rest_connect_host: 127.0.0.1
+# rest_connect_port: 8444
