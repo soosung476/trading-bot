@@ -16,6 +16,7 @@
             { "text": "설계서 작성", "status": "done" },
             { "text": "수집기 구현", "status": "done" },
             { "text": "클라우드 서버에 배포", "status": "done" },
+            { "text": "실시간 차트와 호가창 구현", "status": "done" },
             {
               "text": "24시간 연속 수집 시험",
               "status": "doing",

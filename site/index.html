@@ -119,6 +119,7 @@ footer { margin-top: 28px; font-size: .875rem; color: var(--muted); }
 <main>
   <h1>트레이딩 봇</h1>
   <nav class="tabs" aria-label="페이지 탭">
+    <a href="market/">실시간 시세</a>
     <a href="#status">진행 현황</a>
     <a href="#deploy">배포 과정</a>
   </nav>
@@ -315,7 +316,7 @@ const $ = (id) => document.getElementById(id);
 
 function showTab() {
   const tab = location.hash === "#deploy" ? "deploy" : "status";
-  for (const link of document.querySelectorAll(".tabs a")) {
+  for (const link of document.querySelectorAll('.tabs a[href^="#"]')) {
     const on = link.hash === `#${tab}`;
     $(`view-${link.hash.slice(1)}`).hidden = !on;
     if (on) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
