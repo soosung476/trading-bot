@@ -5,6 +5,7 @@ description = "바이낸스 선물 모의 투자 봇: 시세 수집, 추세 매�
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "cryptography>=51.0.1",
     "orjson>=3.13",
     "pydantic>=2.14",
     "pyyaml>=6.0",
