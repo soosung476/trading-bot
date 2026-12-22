@@ -2,7 +2,7 @@
 
 바이낸스 USDT 무기한 선물의 실시간 시세로 모의 투자를 돌리고, 그 결과로 실거래 전환 여부를 판단하는 봇이다.
 
-지금은 1단계인 시세 수집기까지 구현했다. 실제 주문을 내는 기능은 없고, 거래소 계좌나 API 키도 쓰지 않는다.
+지금은 1단계인 시세 수집기와 2단계의 과거 데이터 다운로더까지 구현했다. 실제 주문을 내는 기능은 없고, 거래소 계좌나 API 키도 쓰지 않는다.
 
 ## 실행
 
@@ -11,6 +11,12 @@
 ```sh
 uv sync
 uv run python -m tradingbot.collector --duration 60
+```
+
+과거 데이터 받기([자세한 설명](docs/phases/2-backtest.md#과거-데이터-받기)):
+
+```sh
+uv run python -m tradingbot.history --symbols BTCUSDT ETHUSDT
 ```
 
 서버에서 계속 돌리기:
