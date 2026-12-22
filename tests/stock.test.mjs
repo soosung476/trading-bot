@@ -61,6 +61,7 @@ function streamEvents(signal) {
   const events = [];
   const link = watchStream(signal, {
     onStatus: (message) => events.push(["status", message]),
+    onLost: () => events.push(["lost"]),
     onConnect: (recovered) => events.push(["connect", recovered]),
     onQuote: (quote) => events.push(["quote", quote.symbol]),
     onBook: (book) => events.push(["book", book.symbol]),
@@ -225,6 +226,23 @@ test("소켓은 열려 있는데 상태가 오래 끊겼다가 오면 과거 봉
   t.mock.timers.tick(20000);
   t.mock.timers.tick(1000);
   assert.equal(sockets.length, 2);
+});
+
+test("끊길 때마다 한 번씩 알려 이전 시세를 지우게 하고, 끊긴 동안 온 새 시세는 지우지 않는다", (t) => {
+  const { sockets, signal } = fakeServer(t);
+  const { events } = streamEvents(signal);
+  const seen = () => events.splice(0).filter(([type]) => type !== "status").map(([type]) => type);
+  const quote = { type: "quote", symbol: "US.AAPL" };
+  sockets[0].emit(status(true));
+  sockets[0].emit(quote);
+  sockets[0].emit(status(false));
+  // 구독이 끝나기 직전에 온 시세는 새 연결의 것이다.
+  sockets[0].emit(quote);
+  sockets[0].emit(status(false));
+  sockets[0].emit(status(true));
+  assert.deepEqual(seen(), ["connect", "quote", "lost", "quote", "connect"]);
+  sockets[0].close();
+  assert.deepEqual(seen(), ["lost"]);
 });
 
 test("시세 종류별로 나누어 전달하고 모르는 메시지는 무시한다", (t) => {

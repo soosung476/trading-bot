@@ -99,12 +99,14 @@ class QuoteConnection:
         on_drop: Callable[[], None],
         redact: Redactor,
         policy: RetryPolicy | None = None,
+        ping_seconds: float = 20.0,
         clock: Callable[[], int] = now_ms,
     ) -> None:
         """on_push는 시세 메시지, 받은 원문, 받은 시각을 넘겨받는다.
 
         on_ready는 구독까지 끝날 때마다 일부 거부된 내용(없으면 None)과 함께 부르고,
         on_drop은 다시 연결하기 전마다 부른다.
+        ping_seconds마다 연결을 확인하고, 같은 시간 안에 답이 없으면 끊긴 것으로 본다.
         """
         self._config = config
         self._credentials = credentials
@@ -115,6 +117,7 @@ class QuoteConnection:
         self._redact = redact
         self._redact.add(credentials.app_key)
         self._policy = policy or RetryPolicy()
+        self._ping_seconds = ping_seconds
         self._clock = clock
         self._requests = 0
         self._ready = False
@@ -140,6 +143,8 @@ class QuoteConnection:
                     proxy=None,
                     logger=wire_log,
                     open_timeout=10,
+                    ping_interval=self._ping_seconds,
+                    ping_timeout=self._ping_seconds,
                     close_timeout=1,
                 ) as ws:
                     connected = True

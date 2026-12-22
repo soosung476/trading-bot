@@ -40,6 +40,8 @@ PER_SYMBOL = 2 + len(INTERVALS)
 
 STATUS_SECONDS = 5.0
 CANDLE_TIMEOUT = 40.0
+# 응답 없이 끊긴 것을 이 시간의 두 배 안에 안다. 실시간 시세 탭의 12초보다 늦지 않게 한다.
+PING_SECONDS = 5.0
 
 BLOCKS = {"pre": "pre_market", "after": "after_market", "overnight": "overnight"}
 PRE_OPEN = time(4)
@@ -78,6 +80,14 @@ class Subscriber:
         key = ("status", connected)
         self._pending.pop(key, None)  # 마지막 상태가 맨 나중에 가야 한다
         self.offer(key, text)
+
+    def forget_quotes(self) -> None:
+        """밀려 있던 시세를 버린다. 상태는 남긴다."""
+        self._pending = {
+            key: text for key, text in self._pending.items() if isinstance(key, tuple) and key[0] == "status"
+        }
+        if not self._pending:
+            self._filled.clear()
 
     async def next(self) -> str:
         await self._filled.wait()
@@ -129,6 +139,7 @@ class Relay:
             on_ready=self._on_ready,
             on_drop=self._on_drop,
             redact=redact,
+            ping_seconds=PING_SECONDS,
         )
 
     async def run(self) -> None:
@@ -155,7 +166,7 @@ class Relay:
             await self._connection.run()
         except RejectedError as error:
             log.error("moomoo가 거부해 시세를 더 받지 않음: %s", error)
-            self._connected = False
+            self._lose_quotes()
             self._refused = f"{error}. 원인을 해결한 뒤 중계 서버를 다시 실행하세요."
             self._status_changed()
 
@@ -168,9 +179,20 @@ class Relay:
         self._status_changed()
 
     def _on_drop(self) -> None:
+        self._lose_quotes()
+        self._status_changed()
+
+    def _lose_quotes(self) -> None:
+        """끊기기 전의 시세가 다시 연결된 뒤 지금 값처럼 보이지 않게 지운다.
+
+        moomoo는 구독하면 종목마다 지금의 현재가와 호가를 바로 보내므로 오래 비지 않는다.
+        """
         self._connected = False
         self._market_state = None
-        self._status_changed()
+        self._quotes.clear()
+        self._books.clear()
+        for subscriber in self._subscribers:
+            subscriber.forget_quotes()
 
     # 브라우저에 보내는 것
 
