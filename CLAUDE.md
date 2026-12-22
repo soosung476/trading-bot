@@ -32,6 +32,8 @@ uv run ruff format --check .
 uv run mypy
 ```
 
+푸시하면 `.github/workflows/test.yml`이 같은 검사를 돌린다. 검사를 더하거나 빼면 두 곳을 함께 고친다.
+
 ## 지킬 것
 
 - 서버 주소, SSH 키, 팀원 계정, API 키를 커밋하지 않는다. 바이낸스 추천인 링크도 넣지 않는다.

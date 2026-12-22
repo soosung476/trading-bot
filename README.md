@@ -67,6 +67,8 @@ uv run ruff format --check .
 uv run mypy
 ```
 
+푸시하면 GitHub Actions가 같은 검사를 자동으로 돌린다(`.github/workflows/test.yml`).
+
 ## 문서
 
 | 문서 | 내용 |

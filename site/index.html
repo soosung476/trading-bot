@@ -219,13 +219,13 @@ footer { margin-top: 28px; font-size: .875rem; color: var(--muted); }
       <h2>봇 배포 순서</h2>
       <ol class="steps">
         <li><h3>내 컴퓨터에서 검사한다<span class="who">팀원, 관리자</span></h3>
-          <p>하나라도 실패하면 올리지 않습니다.</p>
+          <p>하나라도 실패하면 올리지 않습니다. 푸시하면 GitHub Actions도 같은 검사를 다시 돌립니다.</p>
 <pre><code>uv run pytest
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy</code></pre></li>
         <li><h3>GitHub의 main에 올린다<span class="who">팀원, 관리자</span></h3>
-          <p>저장소가 공개되어 있으므로 서버 주소, SSH 키, API 키가 들어가지 않았는지 먼저 확인합니다. 이 단계까지는 서버의 봇이 바뀌지 않습니다.</p>
+          <p>저장소가 공개되어 있으므로 서버 주소, SSH 키, API 키가 들어가지 않았는지 먼저 확인합니다. 이 단계까지는 서버의 봇이 바뀌지 않습니다. 올린 뒤에는 <a href="https://github.com/soosung476/trading-bot/actions/workflows/test.yml">자동 검사 결과</a>를 확인하고, 실패했으면 서버에 배포하지 않습니다.</p>
 <pre><code>git status
 git add &lt;고친 파일&gt;
 git commit -m "무엇을 바꿨는지"
@@ -285,7 +285,7 @@ tail -n 3 data/gaps/*.jsonl</code></pre>
         <dt>컨테이너</dt><dd>이미지를 실행한 것. 컨테이너를 새로 만들어도 <code>data/</code>는 서버 폴더에 있어 남습니다.</dd>
         <dt>Docker Compose</dt><dd>컨테이너를 어떤 설정으로 띄울지 <a href="https://github.com/soosung476/trading-bot/blob/main/compose.yaml">compose.yaml</a>에 적어 두고 명령 하나로 실행하는 도구입니다.</dd>
         <dt>healthcheck</dt><dd>30초마다 수집기가 상태를 갱신하는지, 데이터가 들어오는지, 디스크가 충분한지 검사합니다.</dd>
-        <dt>GitHub Actions</dt><dd>GitHub에 코드가 올라오면 정해 둔 작업을 대신 실행합니다. 여기서는 <a href="https://github.com/soosung476/trading-bot/blob/main/.github/workflows/pages.yml">pages.yml</a>이 현황 페이지를 배포합니다.</dd>
+        <dt>GitHub Actions</dt><dd>GitHub에 코드가 올라오면 정해 둔 작업을 대신 실행합니다. 여기서는 <a href="https://github.com/soosung476/trading-bot/blob/main/.github/workflows/pages.yml">pages.yml</a>이 현황 페이지를 배포하고, <a href="https://github.com/soosung476/trading-bot/blob/main/.github/workflows/test.yml">test.yml</a>이 푸시할 때마다 테스트와 코드 검사를 돌립니다.</dd>
         <dt>CNAME</dt><dd>한 도메인 이름을 다른 이름으로 연결하는 DNS 레코드입니다.</dd>
       </dl>
     </section>
